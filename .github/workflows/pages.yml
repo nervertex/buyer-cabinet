@@ -47,3 +47,17 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Check public page and invoice
+        env:
+          URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -eu
+          curl --retry 5 --retry-delay 4 --retry-all-errors --fail --location --silent --show-error "$URL" -o index.html
+          grep -q 'Заявка покупателя' index.html
+          script=$(grep -oE 'assets/index-[a-zA-Z0-9_-]+\.js' index.html | head -1)
+          test -n "$script"
+          curl -fsSL "${URL%/}/$script" -o app.js
+          invoice=$(grep -oE 'invoice-demo-[a-zA-Z0-9_-]+\.pdf' app.js | head -1)
+          test -n "$invoice"
+          curl -fsSL "${URL%/}/assets/$invoice" -o invoice.pdf
+          echo "2ef1a0789df8505bd1e3615409a79b0af3f1978f07ba7931021730a383d8c7fd  invoice.pdf" | sha256sum --check
