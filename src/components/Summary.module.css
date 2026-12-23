@@ -1,0 +1,310 @@
+.overview {
+  display: grid;
+  grid-template-columns: 1.82fr 1fr;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+.overview section {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--card);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.progress {
+  padding: 28px 30px;
+  background: linear-gradient(112deg, #f1f6ff, #e3edff);
+  border-color: #d6e3fc !important;
+  justify-content: space-between;
+  isolation: isolate;
+}
+.progress img {
+  position: absolute;
+  width: min(32%, 230px);
+  right: 3.5%;
+  top: 5%;
+  z-index: -1;
+}
+.progress h2 {
+  font-size: clamp(1.35rem, 2vw, 1.73rem);
+  max-width: 72%;
+}
+.progress p {
+  margin-top: 11px;
+  color: #425574;
+  max-width: min(65%, 410px);
+  line-height: 1.55;
+}
+.progress ol {
+  padding: 0;
+  display: flex;
+  list-style: none;
+  margin-top: 27px;
+  align-items: center;
+  gap: 12px;
+}
+.progress li {
+  font-size: 0.875rem;
+  font-weight: 550;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.progress li:not(:last-child) {
+  flex: 1;
+}
+.progress li:not(:last-child)::after {
+  content: '';
+  margin-left: 5px;
+  height: 2px;
+  min-width: 16px;
+  flex: 1;
+  background: #c6d4ec;
+}
+.progress li[data-state='done']::after {
+  background: #7d9fff;
+}
+.progress li span {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #2860ef;
+  color: white;
+  font-size: 0.8rem;
+}
+.progress li[data-state='now'] {
+  color: #1f51d3;
+}
+.progress li[data-state='now'] span {
+  box-shadow: 0 0 0 4px #2860ef1a;
+}
+.progress i {
+  width: 9px;
+  height: 9px;
+  background: white;
+  border-radius: 50%;
+}
+.progress li[data-state='next'] {
+  color: #576b89;
+  font-weight: 450;
+}
+.progress li[data-state='next'] span {
+  background: none;
+  color: inherit;
+  border: 1.5px solid #aebede;
+}
+.invoice {
+  background: white;
+  padding: 23px 24px;
+}
+.invoice > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.invoice h2 {
+  font-size: 1rem;
+  font-weight: 540;
+  letter-spacing: -0.01em;
+}
+.unpaid {
+  border-radius: 20px;
+  color: #965008;
+  background: #fff2da;
+  padding: 4px 10px;
+  font-size: 0.81rem;
+  font-weight: 550;
+}
+.invoice strong {
+  margin: 12px 0 4px;
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+.invoice p {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin-bottom: 19px;
+}
+.invoice button,
+.unavailable {
+  margin-top: auto;
+  min-height: 48px;
+}
+.invoice button span {
+  font-size: 0.82rem;
+  font-weight: 440;
+  margin-left: auto;
+}
+.unavailable {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--muted);
+  background: #f4f6fa;
+  border-radius: 11px;
+  font-size: 0.925rem;
+}
+.invoice p[role='alert'] {
+  color: #992e20;
+  margin: 8px 0 0;
+}
+@media (max-width: 1180px) {
+  .overview {
+    grid-template-columns: 1.6fr 1fr;
+    gap: 14px;
+  }
+  .progress {
+    padding: 24px;
+  }
+  .invoice {
+    padding: 20px;
+  }
+  .progress ol {
+    gap: 8px;
+  }
+  .progress li {
+    font-size: 0.81rem;
+  }
+}
+@media (max-width: 1090px) {
+  .progress ol {
+    align-items: flex-start;
+    justify-content: space-between;
+    position: relative;
+    gap: 0;
+  }
+  .progress li {
+    flex-direction: column;
+    position: relative;
+    flex: 1;
+    white-space: normal;
+    text-align: center;
+  }
+  .progress li:not(:last-child)::after {
+    position: absolute;
+    top: 12px;
+    width: calc(100% - 40px);
+    left: calc(50% + 15px);
+  }
+  .overview {
+    grid-template-columns: 1.45fr 1fr;
+  }
+  .progress p {
+    font-size: 0.92rem;
+  }
+}
+@media (max-width: 875px) {
+  .overview {
+    grid-template-columns: 1fr;
+    margin-bottom: 18px;
+  }
+  .progress img {
+    max-height: 70%;
+  }
+  .progress ol {
+    max-width: 600px;
+  }
+  .invoice strong {
+    font-size: 1.8rem;
+  }
+}
+@media (max-width: 600px) {
+  .progress,
+  .invoice {
+    padding: 17px;
+  }
+  .progress h2 {
+    font-size: 1.2rem;
+    max-width: 100%;
+  }
+  .progress p {
+    font-size: 0.88rem;
+    max-width: 73%;
+    line-height: 1.42;
+  }
+  .progress img {
+    top: 22%;
+    right: 1%;
+    width: 29%;
+  }
+  .progress ol {
+    margin: 19px -10px 0;
+  }
+  .progress li {
+    font-size: 0.78rem;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .invoice h2 {
+    font-size: 0.9rem;
+  }
+  .invoice strong {
+    margin: 8px 0 3px;
+  }
+  .invoice p {
+    margin-bottom: 14px;
+  }
+  .invoice button {
+    padding: 11px 14px;
+  }
+  .unpaid {
+    font-size: 0.77rem;
+  }
+  .overview {
+    gap: 12px;
+  }
+}
+@media print {
+  .overview {
+    grid-template-columns: 1.5fr 1fr;
+    margin-bottom: 10px;
+  }
+  .overview section {
+    padding: 9px;
+    background: white;
+  }
+  .progress img,
+  .progress ol {
+    display: none;
+  }
+  .progress p,
+  .progress h2 {
+    max-width: none;
+  }
+  .invoice p {
+    margin: 0;
+  }
+  .invoice strong {
+    margin: 4px 0;
+  }
+  .unavailable {
+    min-height: 0;
+  }
+}
+@media (min-width: 1091px) {
+  .progress img {
+    max-height: 65%;
+    top: 4%;
+    right: 2.5%;
+  }
+}
+@media (min-width: 601px) and (max-width: 1090px) {
+  .progress img {
+    max-height: 54%;
+    right: 2%;
+    top: 5%;
+  }
+}
+@media (max-width: 600px) {
+  .progress img {
+    max-height: 36%;
+    top: 21%;
+  }
+}
