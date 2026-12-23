@@ -1,0 +1,141 @@
+:root {
+  font-family: 'Golos Text Variable', Arial, sans-serif;
+  color: #182337;
+  background: #f4f6fa;
+  font-synthesis: none;
+  --muted: #586880;
+  --line: #e1e6ef;
+  --blue: #2456df;
+  --radius: 18px;
+  --card: 0 2px 4px #182e5c04;
+  line-height: 1.45;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  border: none;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+:focus-visible {
+  outline: 3px solid #284dcc;
+  outline-offset: 3px;
+}
+svg {
+  display: block;
+  flex-shrink: 0;
+}
+h1,
+h2,
+strong {
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  font-weight: 650;
+}
+h1 {
+  font-size: clamp(1.6rem, 2.6vw, 2.125rem);
+}
+h2 {
+  font-size: 1.375rem;
+}
+.wrap {
+  width: min(1240px, 92%);
+  margin: auto;
+}
+.primary {
+  font-weight: 550;
+  background: var(--blue);
+  color: white;
+  border-radius: 11px;
+  padding: 13px 18px;
+  font-size: 0.95rem;
+  transition: background 0.16s;
+}
+.primary:hover {
+  background: #1544c2;
+}
+footer {
+  padding: 26px 0 32px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .wrap {
+    width: calc(100% - 28px);
+  }
+  :root {
+    --radius: 14px;
+  }
+  h2 {
+    font-size: 1.18rem;
+  }
+  footer {
+    font-size: 0.8rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+@media print {
+  :root {
+    background: white;
+    font-size: 12px;
+  }
+  .wrap {
+    width: 100%;
+  }
+  button,
+  select,
+  dialog {
+    display: none !important;
+  }
+  footer {
+    padding: 12px 0;
+  }
+}

@@ -1,0 +1,398 @@
+.card {
+  border-radius: var(--radius);
+  background: white;
+  box-shadow: var(--card);
+  border: 1px solid var(--line);
+  overflow: clip;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 22px 24px;
+}
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: #f1f4f9;
+  border-radius: 11px;
+}
+.filters button {
+  padding: 7px 12px;
+  color: #516077;
+  font-size: 0.875rem;
+  gap: 6px;
+  border-radius: 8px;
+  font-weight: 510;
+}
+.filters button span {
+  font-size: 0.81rem;
+}
+.filters button[aria-pressed='true'] {
+  color: var(--blue);
+  background: white;
+  box-shadow: 0 1px 5px #1f335721;
+}
+.filters button:hover,
+.empty button {
+  color: var(--blue);
+}
+.search {
+  margin-left: auto;
+  border: 1px solid #dbe1eb;
+  border-radius: 10px;
+  padding: 0 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 42px;
+  width: 255px;
+  color: #61718b;
+}
+.search input {
+  border: 0;
+  outline: none;
+  padding: 0;
+  min-width: 0;
+  width: 100%;
+  font-size: 0.9rem;
+  color: inherit;
+}
+.search input::placeholder {
+  color: #66768b;
+}
+.search:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+.card table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  text-align: left;
+}
+.card th {
+  background: #f7f9fc;
+  padding: 13px 10px;
+  text-align: left;
+  color: #53647c;
+  font-weight: 500;
+  font-size: 0.84rem;
+  border-top: 1px solid var(--line);
+}
+.card td {
+  padding: 18px 10px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+  line-height: 1.43;
+  overflow-wrap: anywhere;
+}
+.card td:first-child,
+.card th:first-child {
+  width: 5%;
+  padding-left: 24px;
+  color: var(--muted);
+}
+.card th:nth-child(2) {
+  width: 23%;
+}
+.card th:nth-child(3) {
+  width: 29%;
+}
+.card th:nth-child(4) {
+  width: 8%;
+}
+.card th:nth-child(5) {
+  width: 10%;
+}
+.card th:nth-child(6) {
+  width: 11%;
+}
+.card :is(th, td):is(:nth-child(4), :nth-child(5), :nth-child(6)) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.card :is(th, td):last-child {
+  padding-left: 24px;
+}
+.card td:nth-child(6) {
+  font-weight: 620;
+}
+.card td:last-child {
+  font-size: 0.9rem;
+}
+.card small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.805rem;
+  margin-top: 3px;
+}
+.product {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.product svg {
+  background: #f4f6f9;
+  border: 1px solid #edf0f6;
+  border-radius: 10px;
+}
+.pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #90500d;
+  font-size: 0.88rem;
+  font-weight: 520;
+}
+.card tr:has(.pending) {
+  background: #fffcf6;
+}
+.filtered,
+.mobile {
+  display: none;
+}
+.empty {
+  text-align: center;
+  padding: 32px;
+}
+.empty button {
+  margin-top: 8px;
+}
+.total {
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px 16px;
+}
+.total strong {
+  font-size: 1.45rem;
+  white-space: nowrap;
+}
+.note {
+  padding: 0 24px 20px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+@media (max-width: 1130px) {
+  .card td {
+    font-size: 0.88rem;
+    padding: 16px 6px;
+  }
+  .card th {
+    padding: 12px 6px;
+  }
+  .card td:first-child,
+  .card th:first-child {
+    padding-left: 16px;
+  }
+  .card :is(th, td):last-child {
+    padding-left: 15px;
+  }
+  .card td:last-child {
+    font-size: 0.84rem;
+  }
+  .product svg {
+    width: 42px;
+    height: 42px;
+  }
+  .product {
+    gap: 9px;
+  }
+  .toolbar {
+    gap: 15px;
+  }
+  .search {
+    width: 220px;
+  }
+}
+@media screen and (max-width: 970px) {
+  .toolbar {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+  .filters {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+  .filters button {
+    flex: 1;
+  }
+  .card table,
+  .card tbody {
+    display: block;
+  }
+  .card thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .card tbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card tr:not(.filtered) {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr 1.15fr;
+    padding: 18px;
+    gap: 13px 8px;
+    align-content: start;
+    border-top: 1px solid var(--line);
+  }
+  .card tr:nth-child(even) {
+    box-shadow: -1px 0 var(--line);
+  }
+  .card td,
+  .card td:first-child,
+  .card :is(th, td):last-child {
+    padding: 0;
+    border: 0;
+    font-size: 0.9375rem;
+  }
+  .card td:first-child {
+    display: none;
+  }
+  .card td:is(:nth-child(2), :nth-child(3), :last-child) {
+    grid-column: 1/-1;
+  }
+  .card td:nth-child(2) {
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  .card td:is(:nth-child(4), :nth-child(5), :nth-child(6)) {
+    text-align: left;
+  }
+  .card td:nth-child(6) {
+    text-align: right;
+  }
+  .mobile {
+    display: block;
+    color: #54667e;
+    font-size: 0.8rem;
+    margin-bottom: 4px;
+    font-weight: 430;
+  }
+  .card td:last-child {
+    border-top: 1px dashed var(--line);
+    padding-top: 10px;
+    font-size: 0.87rem;
+  }
+  .card td:last-child :is(small, span) {
+    display: inline;
+    margin: 0 4px 0 0;
+    font-size: inherit;
+  }
+  .card td:last-child small {
+    margin-left: 4px;
+  }
+}
+@media screen and (max-width: 760px) {
+  .card tbody {
+    display: block;
+  }
+  .toolbar {
+    gap: 12px;
+  }
+  .filters button {
+    padding: 8px 4px;
+    font-size: 0.825rem;
+    flex: auto;
+    gap: 4px;
+  }
+  .total {
+    padding: 16px;
+  }
+  .total span {
+    font-size: 0.86rem;
+  }
+  .total strong {
+    font-size: 1.14rem;
+  }
+  .note {
+    padding: 0 16px 16px;
+  }
+}
+@media screen and (max-width: 540px) {
+  .search {
+    width: 100%;
+    margin: 0;
+  }
+  .search input {
+    font-size: 1rem;
+  }
+  .toolbar {
+    padding: 17px 14px;
+  }
+  .card tr:not(.filtered) {
+    padding: 17px 15px;
+  }
+  .filters {
+    gap: 0;
+  }
+  .filters button {
+    font-size: 0.8rem;
+  }
+}
+@media screen and (max-width: 365px) {
+  .filters button,
+  .filters button span {
+    font-size: 0.73rem;
+  }
+  .card td {
+    font-size: 0.85rem;
+  }
+  .card td:last-child {
+    font-size: 0.79rem;
+  }
+  .filters {
+    margin: 0 -6px;
+  }
+  .total {
+    flex-wrap: wrap;
+  }
+}
+@media print {
+  .filters,
+  .search,
+  .empty,
+  .mobile,
+  .product svg {
+    display: none;
+  }
+  .filtered {
+    display: table-row;
+  }
+  .card {
+    border: none;
+    overflow: visible;
+  }
+  .card tr {
+    break-inside: avoid;
+  }
+  .card td,
+  .card th,
+  .card td:first-child,
+  .card th:first-child,
+  .card :is(th, td):last-child {
+    padding: 5px;
+    font-size: 9pt;
+  }
+  .card thead {
+    display: table-header-group;
+  }
+  .toolbar,
+  .total {
+    padding: 8px 0;
+  }
+  .note {
+    padding: 0;
+  }
+}
