@@ -128,7 +128,7 @@ function Cabinet({ order }: { order: Order }) {
           </label>
           <button
             className={s.company}
-            aria-label="Реквизиты плательщика"
+
             aria-haspopup="dialog"
             onClick={() => dialog.current?.showModal()}
           >
@@ -136,8 +136,7 @@ function Cabinet({ order }: { order: Order }) {
               <Building2 size={19} />
             </span>
             <span>
-              {order.payer.name}
-              <small>Реквизиты плательщика</small>
+              {order.payer.name} <small>Реквизиты плательщика</small>
             </span>
             <ChevronDown size={16} />
           </button>
@@ -158,7 +157,7 @@ function Cabinet({ order }: { order: Order }) {
         </div>
         <button
           className={s.mobilePayer}
-          aria-label="Реквизиты плательщика"
+          aria-label={order.payer.name + ' Реквизиты плательщика'}
           aria-haspopup="dialog"
           onClick={() => dialog.current?.showModal()}
         >

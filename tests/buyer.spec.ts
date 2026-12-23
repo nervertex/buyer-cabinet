@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
 
 test('реквизиты, фильтры, поиск, печать и отсутствие нулевой цены', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: 'Реквизиты плательщика' }).click();
+  await page.getByRole('button', { name: /ООО Учебный покупатель Реквизиты плательщика/ }).click();
   await expect(page.getByRole('dialog')).toContainText('0000000000');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();
