@@ -113,6 +113,7 @@
   font-weight: 540;
   letter-spacing: -0.01em;
 }
+.paid,
 .unpaid {
   border-radius: 20px;
   color: #965008;
@@ -307,4 +308,15 @@
     max-height: 36%;
     top: 21%;
   }
+}
+.paid {
+  color: #116246;
+  background: #e1f7ed;
+}
+.unavailable {
+  padding: 8px 12px;
+  text-align: center;
+}
+.unavailable svg {
+  flex-shrink: 0;
 }

@@ -1,19 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
 import { Building2, ChevronDown, Printer, SlidersHorizontal, X, CircleAlert } from 'lucide-react';
-import { demoRepository, type OrderRepository } from './data/repository';
+import { InvalidOrder, demoRepository, type OrderRepository } from './data/repository';
 import type { Order } from './domain/order';
 import { getScenario, scenarios, buildView, type Scenario } from './domain/scenarios';
 import { Summary } from './components/Summary';
 import { Positions } from './components/Positions';
 import s from './App.module.css';
 
-export function Failure({ retry }: { retry: () => void }) {
+export function Failure({
+  retry,
+  reason,
+}: {
+  retry: () => void;
+  reason?: 'timeout' | 'data' | 'network';
+}) {
   return (
     <main className={s.failure} role="alert">
       <CircleAlert size={36} />
       <h1>Не удалось открыть заявку</h1>
       <p>
-        Проверьте соединение и попробуйте ещё раз. Если ошибка повторится, обратитесь к менеджеру.
+        {reason === 'data'
+          ? 'Данные заявки не прошли проверку. Обратитесь к менеджеру.'
+          : reason === 'timeout'
+            ? 'Загрузка заняла слишком много времени. Повторите попытку.'
+            : 'Проверьте соединение и попробуйте ещё раз. Если ошибка повторится, обратитесь к менеджеру.'}
       </p>
       <button className="primary" onClick={retry}>
         Повторить попытку
@@ -22,7 +32,10 @@ export function Failure({ retry }: { retry: () => void }) {
   );
 }
 
-type LoadState = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; order: Order };
+type LoadState =
+  | { status: 'loading' }
+  | { status: 'failed'; reason: 'timeout' | 'data' | 'network' }
+  | { status: 'ready'; order: Order & { hasDocument?: boolean } };
 
 export function App({ repository = demoRepository }: { repository?: OrderRepository }) {
   const [state, setState] = useState<LoadState>({ status: 'loading' });
@@ -30,15 +43,27 @@ export function App({ repository = demoRepository }: { repository?: OrderReposit
   useEffect(() => {
     const controller = new AbortController();
     const signal = controller.signal;
+    const timer = window.setTimeout(() => {
+      controller.abort();
+      setState({ status: 'failed', reason: 'timeout' });
+    }, 15000);
     repository
       .load(signal)
       .then((order) => {
         if (!signal.aborted) setState({ status: 'ready', order });
       })
-      .catch(() => {
-        if (!signal.aborted) setState({ status: 'failed' });
-      });
-    return () => controller.abort();
+      .catch((error: unknown) => {
+        if (!signal.aborted)
+          setState({
+            status: 'failed',
+            reason: error instanceof InvalidOrder ? 'data' : 'network',
+          });
+      })
+      .finally(() => window.clearTimeout(timer));
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [repository, attempt]);
   if (state.status === 'loading')
     return (
@@ -49,6 +74,7 @@ export function App({ repository = demoRepository }: { repository?: OrderReposit
   if (state.status === 'failed')
     return (
       <Failure
+        reason={state.reason}
         retry={() => {
           setState({ status: 'loading' });
           setAttempt(attempt + 1);
@@ -65,7 +91,7 @@ export function App({ repository = demoRepository }: { repository?: OrderReposit
   return <Cabinet order={state.order} />;
 }
 
-function Cabinet({ order }: { order: Order }) {
+function Cabinet({ order }: { order: Order & { hasDocument?: boolean } }) {
   const [scenario, setScenario] = useState(() => getScenario(location.search));
   const dialog = useRef<HTMLDialogElement>(null);
   const view = buildView(order, scenario);
@@ -128,7 +154,6 @@ function Cabinet({ order }: { order: Order }) {
           </label>
           <button
             className={s.company}
-
             aria-haspopup="dialog"
             onClick={() => dialog.current?.showModal()}
           >
@@ -165,7 +190,7 @@ function Cabinet({ order }: { order: Order }) {
           {order.payer.name}
           <ChevronDown size={16} />
         </button>
-        <Summary view={view} key={scenario} />
+        <Summary hasDocument={!!order.hasDocument} view={view} key={scenario} />
         <div className={s.paper}>{payer}</div>
         <Positions view={view} key={'items-' + scenario} />
         <footer>

@@ -1,23 +1,32 @@
-import { useState } from 'react';
+import { useState, useRef, useLayoutEffect } from 'react';
 import { Check, Download, FileClock } from 'lucide-react';
 import type { OrderView } from '../domain/scenarios';
 import { formatMoney, positions } from '../domain/order';
-import documentUrl from '../data/invoice-demo.pdf?url';
+import { loadDocument } from '../data/invoice';
 import parcel from './parcel.svg';
 import s from './Summary.module.css';
 
-function DownloadInvoice() {
+function DownloadInvoice({ number }: { number: string }) {
+  const request = useRef<AbortController | null>(null);
+  useLayoutEffect(
+    () => () => {
+      request.current?.abort();
+    },
+    [],
+  );
+
   const [status, setStatus] = useState<'ready' | 'loading' | 'failed'>('ready');
   async function download() {
+    const controller = new AbortController();
+    request.current = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
     setStatus('loading');
     try {
-      const response = await fetch(documentUrl, { signal: AbortSignal.timeout(15000) });
-      if (!response.ok) throw new Error();
-      const pdf = await response.blob();
-      if (pdf.size !== 79481 || (await pdf.slice(0, 5).text()) !== '%PDF-') throw new Error();
+      const pdf = await loadDocument(controller.signal);
+      controller.signal.throwIfAborted();
       const a = document.createElement('a');
       a.href = URL.createObjectURL(pdf);
-      a.download = 'invoice-DEMO-853933.pdf';
+      a.download = 'invoice-' + number + '.pdf';
       document.body.append(a);
       a.click();
       a.remove();
@@ -25,6 +34,9 @@ function DownloadInvoice() {
       setStatus('ready');
     } catch {
       setStatus('failed');
+    } finally {
+      window.clearTimeout(timeout);
+      request.current = null;
     }
   }
   return (
@@ -38,12 +50,16 @@ function DownloadInvoice() {
             : 'Скачать счёт'}
         <span>PDF · 78 КБ</span>
       </button>
-      {status === 'failed' && <p role="alert">Не удалось скачать PDF. Проверьте соединение.</p>}
+      {status === 'failed' && (
+        <p role="alert">Не удалось получить проверенный PDF. Повторите попытку.</p>
+      )}
     </>
   );
 }
 
-export function Summary({ view: v }: { view: OrderView }) {
+export function Summary({ view: v, hasDocument }: { view: OrderView; hasDocument: boolean }) {
+  const paid = v.invoice?.payment === 'paid';
+  const billed = positions(v.count) === 'позиция' ? 'позицию' : positions(v.count);
   const remaining = v.total - v.count;
   const lastItem = v.items.find((item) => item.status === 'pending');
   const details = [
@@ -51,7 +67,9 @@ export function Summary({ view: v }: { view: OrderView }) {
     (remaining === 1 && lastItem
       ? 'Ещё подбираем «' + lastItem.clientName + '».'
       : 'Продолжаем подбирать товары и уточнять цены.') + ' От вас пока ничего не требуется.',
-    'Все товары подобраны. Проверьте состав предложения, пока мы готовим новый счёт.',
+    v.invoiceStatus === 'preparing'
+      ? 'Все товары подобраны. Проверьте состав предложения, пока мы готовим новый счёт.'
+      : 'Все товары подобраны. Проверьте состав предложения.',
   ];
   return (
     <div className={s.overview}>
@@ -60,7 +78,11 @@ export function Summary({ view: v }: { view: OrderView }) {
         <div role="status">
           <h2>
             {v.count
-              ? 'Подобрано ' + v.count + ' из ' + v.total + ' ' + positions(v.total)
+              ? 'Подобрано ' +
+                v.count +
+                ' из ' +
+                v.total +
+                (positions(v.total) === 'позиция' ? ' позиции' : ' позиций')
               : 'Заявка получена'}
           </h2>
           <p>{details[v.step]}</p>
@@ -89,22 +111,37 @@ export function Summary({ view: v }: { view: OrderView }) {
       <section className={s.invoice} aria-label="Стоимость и счёт">
         <div>
           <h2>{v.invoice ? 'Счёт № ' + v.invoice.number : 'Стоимость предложения'}</h2>
-          {v.invoice && <span className={s.unpaid}>Не оплачен</span>}
+          {v.invoice && (
+            <span className={paid ? s.paid : s.unpaid}>{paid ? 'Оплачен' : 'Не оплачен'}</span>
+          )}
         </div>
         <strong>{v.amount === null ? 'Цена уточняется' : formatMoney(v.amount)}</strong>
         <p>
-          {v.complete
-            ? 'Все позиции учтены в сумме.'
-            : v.count
-              ? 'За ' + v.count + ' ' + positions(v.count) + '. Итог может измениться.'
-              : 'Стоимость появится после подбора.'}
+          {v.invoice ? (
+            <>
+              За {v.count} {billed}. {!v.complete && 'Итог заявки может измениться. '}
+              Учебный счёт. Оплачивать не нужно.
+            </>
+          ) : v.complete ? (
+            'Все позиции учтены в сумме.'
+          ) : v.count ? (
+            'За ' + v.count + ' ' + billed + '. Итог может измениться.'
+          ) : (
+            'Стоимость появится после подбора.'
+          )}
         </p>
-        {v.invoice ? (
-          <DownloadInvoice />
+        {v.invoice && hasDocument && !paid ? (
+          <DownloadInvoice number={v.invoice.number} />
         ) : (
           <div className={s.unavailable}>
             <FileClock size={20} />
-            {v.complete ? 'Готовим новый счёт' : 'Счёт пока не выставлен'}
+            {v.invoice
+              ? paid
+                ? 'В учебном PDF указан прежний статус оплаты'
+                : 'PDF для этой версии недоступен'
+              : v.invoiceStatus === 'preparing'
+                ? 'Готовим новый счёт'
+                : 'Счёт пока не выставлен'}
           </div>
         )}
       </section>

@@ -12,7 +12,8 @@
   align-items: center;
 }
 .header > div {
-  height: 74px;
+  min-height: 74px;
+  padding-block: 10px;
   gap: 22px;
 }
 .brand {
@@ -175,7 +176,7 @@
 }
 @media (max-width: 720px) {
   .header > div {
-    height: 62px;
+    min-height: 62px;
   }
   .company > span:nth-child(2),
   .company > svg,
@@ -272,4 +273,24 @@
     margin: -5px 0 15px;
     min-height: 28px;
   }
+}
+
+.company,
+.mobilePayer,
+.dialog dd,
+.paper dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.company {
+  max-width: 38%;
+}
+.mobilePayer {
+  max-width: 100%;
+  text-align: left;
+}
+.mobilePayer svg,
+.company svg,
+.avatar {
+  flex-shrink: 0;
 }

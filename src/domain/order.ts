@@ -50,7 +50,7 @@ const orderSchema = z.object({
   processedCount: z.int().nonnegative(),
   totalCount: z.int().nonnegative(),
   totalKopecks: money,
-  paymentStatus: z.enum(['unpaid', 'paid']),
+  paymentStatus: z.enum(['unpaid', 'paid']).nullish(),
   payer: z.object({
     name: text,
     inn: z.string().regex(/^\d{10}$/),
@@ -59,7 +59,7 @@ const orderSchema = z.object({
     email: z.email(),
     isFictional: z.literal(true),
   }),
-  invoice: z.object({ number: text, isTraining: z.literal(true) }),
+  invoice: z.object({ number: text, isTraining: z.literal(true) }).nullish(),
   items: z.array(position),
 });
 
@@ -68,6 +68,7 @@ export function parseOrder(data: unknown) {
   const order = orderSchema.parse(data);
   const { count, total, amount } = summarize(order.items);
   if (
+    (order.invoice ? !order.paymentStatus : order.paymentStatus === 'paid') ||
     new Set(order.items.map((item) => item.id)).size !== total ||
     total !== order.totalCount ||
     count !== order.processedCount ||

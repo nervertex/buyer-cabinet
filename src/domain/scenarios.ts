@@ -4,6 +4,7 @@ export const scenarios = {
   received: 'Заявка получена',
   matching: 'Начало подбора',
   partial: 'Частичный подбор',
+  paid: 'Счёт оплачен',
   completed: 'Подбор завершён',
 };
 export type Scenario = keyof typeof scenarios;
@@ -41,16 +42,14 @@ export function buildView(order: Order, scenario: Scenario) {
   const summary = summarize(items);
   const complete = summary.total > 0 && summary.total === summary.count;
   const step = complete ? 2 : summary.count > 0 ? 1 : 0;
-  const invoice =
-    scenario === 'partial' &&
-    order.number === '853933' &&
-    order.invoice.number === 'DEMO-853933' &&
-    order.paymentStatus === 'unpaid' &&
-    summary.count === 9 &&
-    summary.total === 10 &&
-    summary.amount === 13178600
-      ? { ...order.invoice, payment: order.paymentStatus }
-      : null;
-  return { items, ...summary, complete, step, invoice };
+  const issued = (scenario === 'partial' || scenario === 'paid') && order.invoice;
+  const invoice = issued
+    ? {
+        number: issued.number,
+        payment: scenario === 'paid' ? ('paid' as const) : order.paymentStatus,
+      }
+    : null;
+  const invoiceStatus = invoice ? 'issued' : scenario === 'completed' ? 'preparing' : 'not_issued';
+  return { items, ...summary, complete, step, invoice, invoiceStatus };
 }
 export type OrderView = ReturnType<typeof buildView>;

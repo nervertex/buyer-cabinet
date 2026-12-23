@@ -1,3 +1,4 @@
+import raw from '../src/data/order.json' with { type: 'json' };
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -36,6 +37,7 @@ test('реквизиты, фильтры, поиск, печать и отсут
   await expect(rows).toContainText('5–7');
   await page.getByRole('textbox').fill('zzz');
   await page.getByText('Сбросить фильтры').click();
+  await expect(page.getByRole('textbox')).toBeFocused();
   await expect(rows).toHaveCount(10);
 });
 test('сценарии, история и прямые ссылки', async ({ page }) => {
@@ -92,3 +94,78 @@ for (const width of [320, 375, 390, 768, 980, 1024, 1180, 1440, 1920]) {
     expect(errors).toEqual([]);
   });
 }
+
+test('смена этапа отменяет незавершённое скачивание', async ({ page }) => {
+  const downloads: string[] = [];
+  page.on('download', (d) => downloads.push(d.suggestedFilename()));
+  let resume!: () => void;
+  const held = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  await page.route(/\.pdf$/, async (route) => {
+    await held;
+    await route.fulfill({ path: 'src/data/invoice-demo.pdf' });
+  });
+  await page.goto('./');
+  const started = page.waitForRequest(/\.pdf$/);
+  const cancelled = page.waitForEvent('requestfailed', (r) => r.url().endsWith('.pdf'));
+  await page.getByText('Скачать счёт').click();
+  await started;
+  await page.getByRole('combobox').selectOption('completed');
+  resume();
+  await cancelled;
+  await expect(page.getByLabel('Стоимость и счёт')).toContainText(/136\s586/);
+  expect(downloads).toEqual([]);
+});
+
+test('оплата не завершает подбор и сохраняет номер счёта', async ({ page }) => {
+  await page.goto('./?demo=paid');
+  await expect(page.getByText('Подобрано 9 из 10 позиций')).toBeVisible();
+  const card = page.getByLabel('Стоимость и счёт');
+  await expect(card).toContainText('DEMO-853933');
+  await expect(card.getByText('Оплачен', { exact: true })).toBeVisible();
+  await expect(card.getByRole('button')).toHaveCount(0);
+  await page.getByRole('combobox').selectOption('partial');
+  await expect(card.getByRole('button')).toBeVisible();
+});
+
+test('блокирует изменённый PDF такого же размера и позволяет повторить', async ({ page }) => {
+  const pdf = await readFile('src/data/invoice-demo.pdf');
+  pdf[100] = pdf[100]! ^ 1;
+  await page.route(/\.pdf$/, (route) => route.fulfill({ body: pdf }), { times: 1 });
+  await page.goto('./');
+  await page.getByText('Скачать счёт').click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  const next = page.waitForEvent('download');
+  await page.getByText('Повторить скачивание').click();
+  await next;
+});
+
+test('различает ошибку данных и отсутствие счёта, сохраняет условие отгрузки', async ({ page }) => {
+  const data = { ...raw, invoice: null, items: structuredClone(raw.items) };
+  data.items[0]!.shippingEta = 'Со склада сегодня';
+  await page.route(/\.json$/, (route) => route.fulfill({ json: data }));
+  await page.route(/\.json$/, (route) => route.fulfill({ json: { ...raw, totalKopecks: 1 } }), {
+    times: 1,
+  });
+  await page.goto('./');
+  await expect(page.getByRole('alert')).toContainText('не прошли проверку');
+  await page.getByText('Повторить попытку').click();
+  await expect(page.getByText('Счёт пока не выставлен')).toBeVisible();
+  await expect(page.locator('tbody tr').first()).toContainText('Со склада сегодня');
+  await expect(page.locator('tbody tr').first()).not.toContainText('после оплаты');
+});
+
+test('другой плательщик с тем же итогом не получает исходный файл', async ({ page }) => {
+  const payer = { ...raw.payer, name: 'ООО ' + 'Покупатель'.repeat(12) };
+  await page.route(/\.json$/, (route) => route.fulfill({ json: { ...raw, payer } }));
+  await page.goto('./');
+  await expect(page.getByText('PDF для этой версии недоступен')).toBeVisible();
+  await expect(page.getByText('Скачать счёт')).toHaveCount(0);
+  for (const width of [1440, 720, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+  }
+});

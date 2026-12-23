@@ -63,8 +63,35 @@ describe('Сценарии', () => {
   it('не связывает оплату с подбором', () => {
     const paid = buildView({ ...order, paymentStatus: 'paid' }, 'partial');
     expect(paid.step).toBe(1);
-    expect(paid.invoice).toBeNull();
+    expect(paid.invoice?.payment).toBe('paid');
   });
   it('игнорирует неизвестный сценарий', () =>
     expect(getScenario('?demo=constructor')).toBe('partial'));
+});
+
+import { matchesDocument } from '../src/data/invoice';
+it('проверяет версию счёта, плательщика и состав даже при одинаковом итоге', async () => {
+  expect(await matchesDocument(order)).toBe(true);
+  expect(
+    await matchesDocument({ ...order, payer: { ...order.payer, name: 'Другой покупатель' } }),
+  ).toBe(false);
+  const changed = structuredClone(order);
+  changed.items[0]!.clientName = 'Другой товар';
+  expect(await matchesDocument(changed)).toBe(false);
+  expect(await matchesDocument({ ...order, paymentStatus: 'paid' })).toBe(false);
+});
+it('допускает заявку без документа и без оплаты', () => {
+  const view = buildView(parseOrder({ ...raw, invoice: null, paymentStatus: null }), 'partial');
+  expect(view.invoiceStatus).toBe('not_issued');
+  expect(view.amount).toBe(raw.totalKopecks);
+  expect(() => parseOrder({ ...raw, invoice: null, paymentStatus: 'paid' })).toThrow();
+});
+it('не привязывает выдачу счёта к учебному номеру и сумме', () => {
+  const other = structuredClone(raw);
+  other.number = '123';
+  other.invoice.number = 'TEST';
+  other.items[0]!.unitPriceKopecks! += 100;
+  other.items[0]!.lineTotalKopecks! += 800;
+  other.totalKopecks += 800;
+  expect(buildView(parseOrder(other), 'partial').invoice?.number).toBe('TEST');
 });

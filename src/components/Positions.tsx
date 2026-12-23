@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Clock3, Search, X } from 'lucide-react';
 import { formatMoney, type Position } from '../domain/order';
 import type { OrderView } from '../domain/scenarios';
@@ -8,9 +8,9 @@ import s from './Positions.module.css';
 function Item({ item: p, visible }: { item: Position; visible: boolean }) {
   const pending = p.status === 'pending';
   const eta = p.shippingEta
-    ?.replace(/(\d)-(\d)/, '$1–$2')
+    ?.replace(/^(\d+)-(\d+)(?= рабочих)/, '$1–$2')
     .replace(' рабочих', ' раб.')
-    .replace(' после оплаты', '');
+    .replace(/ после оплаты$/, '');
   return (
     <tr className={visible ? '' : s.filtered}>
       <td>{p.id}</td>
@@ -52,7 +52,7 @@ function Item({ item: p, visible }: { item: Position; visible: boolean }) {
         {eta ? (
           <>
             {eta}
-            <small>после оплаты</small>
+            {p.shippingEta?.endsWith(' после оплаты') && <small>после оплаты</small>}
           </>
         ) : pending ? (
           '—'
@@ -65,6 +65,7 @@ function Item({ item: p, visible }: { item: Position; visible: boolean }) {
 }
 
 export function Positions({ view }: { view: OrderView }) {
+  const search = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
   const needle = query.trim().toLowerCase();
@@ -96,13 +97,20 @@ export function Positions({ view }: { view: OrderView }) {
         <div className={s.search}>
           <Search size={18} />
           <input
+            ref={search}
             aria-label="Поиск по товарам"
             placeholder="Название или артикул"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
           {query && (
-            <button aria-label="Очистить поиск" onClick={() => setQuery('')}>
+            <button
+              aria-label="Очистить поиск"
+              onClick={() => {
+                setQuery('');
+                search.current?.focus();
+              }}
+            >
               <X size={16} />
             </button>
           )}
@@ -142,6 +150,7 @@ export function Positions({ view }: { view: OrderView }) {
             onClick={() => {
               setFilter('all');
               setQuery('');
+              search.current?.focus();
             }}
           >
             Сбросить фильтры
